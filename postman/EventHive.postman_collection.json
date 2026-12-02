@@ -1,0 +1,2554 @@
+{
+  "info": {
+    "name": "EventHive API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end tests for all 10 EventHive endpoints. Run in order; requests chain tokens and ids via collection variables."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://eventhive-api-virid.vercel.app"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health",
+      "item": [
+        {
+          "name": "Root",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success flag\", () => pm.expect(j.success).to.eql(true));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"runId\", String(Date.now()));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Signup organizer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"message\", () => { pm.expect(j.message).to.eql(\"User registered successfully\"); });",
+                  "pm.test(\"data keys (no password)\", () => { pm.expect(Object.keys(j.data).join(\",\")).to.eql(\"id,name,email,role,created_at,updated_at\"); });",
+                  "pm.test(\"role organizer\", () => { pm.expect(j.data.role).to.eql(\"organizer\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sarah Connor\",\n  \"email\": \"sarah{{runId}}@eventhive.com\",\n  \"password\": \"securePassword123\",\n  \"role\": \"organizer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Signup attendee (role defaults)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"role defaults to attendee\", () => { pm.expect(j.data.role).to.eql(\"attendee\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john{{runId}}@eventhive.com\",\n  \"password\": \"securePassword123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Signup second organizer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kyle Reese\",\n  \"email\": \"kyle{{runId}}@eventhive.com\",\n  \"password\": \"securePassword123\",\n  \"role\": \"organizer\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Signup duplicate email → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dup\",\n  \"email\": \"sarah{{runId}}@eventhive.com\",\n  \"password\": \"securePassword123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Signup invalid role → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });",
+                  "pm.test(\"errors array with field\", () => { pm.expect(j.errors).to.be.an(\"array\"); pm.expect(j.errors[0]).to.have.keys(\"field\",\"message\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"X\",\n  \"email\": \"x{{runId}}@eventhive.com\",\n  \"password\": \"securePassword123\",\n  \"role\": \"admin\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Signup missing fields → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Signup malformed JSON → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "signup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{bad json"
+            }
+          }
+        },
+        {
+          "name": "Login organizer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"message\", () => { pm.expect(j.message).to.eql(\"Login successful\"); });",
+                  "pm.test(\"data shape\", () => { pm.expect(Object.keys(j.data).join(\",\")).to.eql(\"token,user\"); pm.expect(Object.keys(j.data.user).join(\",\")).to.eql(\"id,name,email,role\"); });",
+                  "pm.test(\"JWT payload is {id, role}\", () => { const p = JSON.parse(atob(j.data.token.split(\".\")[1].replace(/-/g,\"+\").replace(/_/g,\"/\"))); pm.expect(p.id).to.eql(j.data.user.id); pm.expect(p.role).to.eql(\"organizer\"); });",
+                  "pm.collectionVariables.set(\"orgToken\", j.data.token);",
+                  "pm.collectionVariables.set(\"orgId\", j.data.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sarah{{runId}}@eventhive.com\",\n  \"password\": \"securePassword123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login attendee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.collectionVariables.set(\"attToken\", j.data.token);",
+                  "pm.collectionVariables.set(\"attId\", j.data.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john{{runId}}@eventhive.com\",\n  \"password\": \"securePassword123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login second organizer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.collectionVariables.set(\"org2Token\", j.data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"kyle{{runId}}@eventhive.com\",\n  \"password\": \"securePassword123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login wrong password → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", () => pm.response.to.have.status(401));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });",
+                  "pm.collectionVariables.set(\"loginErrMsg\", j.message);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sarah{{runId}}@eventhive.com\",\n  \"password\": \"wrongPassword\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login unknown email → 401 (same message)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", () => pm.response.to.have.status(401));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });",
+                  "pm.test(\"same message as wrong password\", () => { pm.expect(j.message).to.eql(pm.collectionVariables.get(\"loginErrMsg\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nobody{{runId}}@eventhive.com\",\n  \"password\": \"whatever123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login missing password → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sarah{{runId}}@eventhive.com\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Events",
+      "item": [
+        {
+          "name": "Create event without token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", () => pm.response.to.have.status(401));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"TypeScript Advanced Architecture {{runId}}\",\n  \"description\": \"Deep dive into enterprise TS patterns and modular design.\",\n  \"category\": \"tech\",\n  \"date\": \"2027-12-10T10:00:00.000Z\",\n  \"location\": \"Dhaka Tech Hub\",\n  \"total_seats\": 50,\n  \"price\": 1500\n}"
+            }
+          }
+        },
+        {
+          "name": "Create event invalid token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", () => pm.response.to.have.status(401));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer not.a.jwt"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"TypeScript Advanced Architecture {{runId}}\",\n  \"description\": \"Deep dive into enterprise TS patterns and modular design.\",\n  \"category\": \"tech\",\n  \"date\": \"2027-12-10T10:00:00.000Z\",\n  \"location\": \"Dhaka Tech Hub\",\n  \"total_seats\": 50,\n  \"price\": 1500\n}"
+            }
+          }
+        },
+        {
+          "name": "Create event as attendee → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", () => pm.response.to.have.status(403));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"TypeScript Advanced Architecture {{runId}}\",\n  \"description\": \"Deep dive into enterprise TS patterns and modular design.\",\n  \"category\": \"tech\",\n  \"date\": \"2027-12-10T10:00:00.000Z\",\n  \"location\": \"Dhaka Tech Hub\",\n  \"total_seats\": 50,\n  \"price\": 1500\n}"
+            }
+          }
+        },
+        {
+          "name": "Create event invalid body → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"TypeScript Advanced Architecture {{runId}}\",\n  \"description\": \"Deep dive into enterprise TS patterns and modular design.\",\n  \"category\": \"tech\",\n  \"date\": \"2027-12-10T10:00:00.000Z\",\n  \"location\": \"Dhaka Tech Hub\",\n  \"total_seats\": 0,\n  \"price\": -5\n}"
+            }
+          }
+        },
+        {
+          "name": "Create event (Bearer token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"message\", () => { pm.expect(j.message).to.eql(\"Event created successfully\"); });",
+                  "pm.test(\"data keys\", () => { pm.expect(Object.keys(j.data).join(\",\")).to.eql(\"id,title,description,category,date,location,total_seats,available_seats,price,organizer_id,created_at,updated_at\"); });",
+                  "pm.test(\"available_seats = total_seats\", () => { pm.expect(j.data.available_seats).to.eql(50); });",
+                  "pm.test(\"price is 2-decimal string\", () => { pm.expect(j.data.price).to.eql(\"1500.00\"); });",
+                  "pm.test(\"organizer_id from token\", () => { pm.expect(j.data.organizer_id).to.eql(pm.collectionVariables.get(\"orgId\")); });",
+                  "pm.test(\"date echoed as ISO\", () => { pm.expect(j.data.date).to.eql(\"2027-12-10T10:00:00.000Z\"); });",
+                  "pm.collectionVariables.set(\"eventId\", j.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"TypeScript Advanced Architecture {{runId}}\",\n  \"description\": \"Deep dive into enterprise TS patterns and modular design.\",\n  \"category\": \"tech\",\n  \"date\": \"2027-12-10T10:00:00.000Z\",\n  \"location\": \"Dhaka Tech Hub\",\n  \"total_seats\": 50,\n  \"price\": 1500\n}"
+            }
+          }
+        },
+        {
+          "name": "Create past event (raw token, no Bearer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.collectionVariables.set(\"pastEventId\", j.data.id);",
+                  "pm.test(\"free price\", () => { pm.expect(j.data.price).to.eql(\"0.00\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Past Meetup {{runId}}\",\n  \"description\": \"Deep dive into enterprise TS patterns and modular design.\",\n  \"category\": \"tech\",\n  \"date\": \"2020-01-01T10:00:00.000Z\",\n  \"location\": \"Dhaka Tech Hub\",\n  \"total_seats\": 10,\n  \"price\": 0\n}"
+            }
+          }
+        },
+        {
+          "name": "Get all events",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"message\", () => { pm.expect(j.message).to.eql(\"Events retrieved successfully\"); });",
+                  "pm.test(\"array\", () => { pm.expect(j.data).to.be.an(\"array\"); });",
+                  "pm.test(\"newest first\", () => { const d = j.data.map(e => new Date(e.created_at).getTime()); for (let i = 1; i < d.length; i++) pm.expect(d[i-1]).to.be.at.least(d[i]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search events (case-insensitive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"finds exactly our event\", () => { pm.expect(j.data.length).to.eql(1); pm.expect(j.data[0].id).to.eql(pm.collectionVariables.get(\"eventId\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events?search=typescript advanced architecture {{runId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "typescript advanced architecture {{runId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search no match → empty array",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"empty data\", () => { pm.expect(j.data).to.eql([]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events?search=zzz-no-match-{{runId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "zzz-no-match-{{runId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get event by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"message\", () => { pm.expect(j.message).to.eql(\"Event retrieved successfully\"); });",
+                  "pm.test(\"data keys incl. organizer\", () => { pm.expect(Object.keys(j.data).join(\",\")).to.eql(\"id,title,description,category,date,location,total_seats,available_seats,price,organizer_id,organizer,created_at,updated_at\"); });",
+                  "pm.test(\"organizer shape\", () => { pm.expect(Object.keys(j.data.organizer).join(\",\")).to.eql(\"id,name,email\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get event invalid id → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get event not found → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "999999"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Bookings",
+      "item": [
+        {
+          "name": "Book without token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", () => pm.response.to.have.status(401));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"{{eventId}}\",\n  \"tickets_booked\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Organizer books own event → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", () => pm.response.to.have.status(403));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"event_id\": {{eventId}}, \"tickets_booked\": 2 }"
+            }
+          }
+        },
+        {
+          "name": "Book non-existent event → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": 999999,\n  \"tickets_booked\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Book past event → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"event_id\": {{pastEventId}}, \"tickets_booked\": 1 }"
+            }
+          }
+        },
+        {
+          "name": "Book more than available → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"event_id\": {{eventId}}, \"tickets_booked\": 51 }"
+            }
+          }
+        },
+        {
+          "name": "Book invalid tickets → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });",
+                  "pm.test(\"field error\", () => { pm.expect(j.errors[0].field).to.eql(\"tickets_booked\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"event_id\": {{eventId}}, \"tickets_booked\": 0 }"
+            }
+          }
+        },
+        {
+          "name": "Book tickets (attendee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"message\", () => { pm.expect(j.message).to.eql(\"Tickets booked successfully\"); });",
+                  "pm.test(\"data keys\", () => { pm.expect(Object.keys(j.data).join(\",\")).to.eql(\"id,event_id,attendee_id,tickets_booked,total_price,status,created_at,updated_at\"); });",
+                  "pm.test(\"total_price = price × tickets\", () => { pm.expect(j.data.total_price).to.eql(\"3000.00\"); });",
+                  "pm.test(\"status confirmed\", () => { pm.expect(j.data.status).to.eql(\"confirmed\"); });",
+                  "pm.test(\"attendee_id from token\", () => { pm.expect(j.data.attendee_id).to.eql(pm.collectionVariables.get(\"attId\")); });",
+                  "pm.collectionVariables.set(\"bookingId\", j.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"event_id\": {{eventId}}, \"tickets_booked\": 2 }"
+            }
+          }
+        },
+        {
+          "name": "Organizer books someone else's event",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", () => pm.response.to.have.status(201));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.collectionVariables.set(\"booking2Id\", j.data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{org2Token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"event_id\": {{eventId}}, \"tickets_booked\": 1 }"
+            }
+          }
+        },
+        {
+          "name": "Seats decremented",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"available_seats = 47\", () => { pm.expect(j.data.available_seats).to.eql(47); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get my bookings",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"message\", () => { pm.expect(j.message).to.eql(\"Bookings retrieved successfully\"); });",
+                  "pm.test(\"one booking\", () => { pm.expect(j.data.length).to.eql(1); });",
+                  "pm.test(\"item shape\", () => { pm.expect(Object.keys(j.data[0]).join(\",\")).to.eql(\"id,event,tickets_booked,total_price,status,created_at\"); pm.expect(Object.keys(j.data[0].event).join(\",\")).to.eql(\"id,title,date,location\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get my bookings without token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", () => pm.response.to.have.status(401));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Organizer with no bookings → empty array",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"empty\", () => { pm.expect(j.data).to.eql([]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Update Event",
+      "item": [
+        {
+          "name": "Update empty body → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          }
+        },
+        {
+          "name": "Update as attendee → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", () => pm.response.to.have.status(403));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Hacked\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update as other organizer → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", () => pm.response.to.have.status(403));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{org2Token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Hacked\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update not found → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "999999"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Nope\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update total_seats below sold → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_seats\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Update event",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"message\", () => { pm.expect(j.message).to.eql(\"Event updated successfully\"); });",
+                  "pm.test(\"data keys\", () => { pm.expect(Object.keys(j.data).join(\",\")).to.eql(\"id,title,description,category,date,location,total_seats,available_seats,price,organizer_id,created_at,updated_at\"); });",
+                  "pm.test(\"title updated\", () => { pm.expect(j.data.title).to.eql(\"TypeScript Masterclass\"); });",
+                  "pm.test(\"available = 60 - 3 sold\", () => { pm.expect(j.data.available_seats).to.eql(57); });",
+                  "pm.test(\"untouched fields kept\", () => { pm.expect(j.data.price).to.eql(\"1500.00\"); pm.expect(j.data.location).to.eql(\"Dhaka Tech Hub\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"TypeScript Masterclass\",\n  \"total_seats\": 60\n}"
+            }
+          }
+        },
+        {
+          "name": "Update price only keeps seats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"seats unchanged, price updated\", () => { pm.expect(j.data.available_seats).to.eql(57); pm.expect(j.data.price).to.eql(\"1750.50\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1750.5\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Cancel & Delete",
+      "item": [
+        {
+          "name": "Delete event with confirmed bookings → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel someone else's booking → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", () => pm.response.to.have.status(403));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{org2Token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/{{bookingId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings",
+                "{{bookingId}}",
+                "cancel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel not found → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/999999/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings",
+                "999999",
+                "cancel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel invalid id → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/abc/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings",
+                "abc",
+                "cancel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"message\", () => { pm.expect(j.message).to.eql(\"Booking cancelled successfully\"); });",
+                  "pm.test(\"data keys\", () => { pm.expect(Object.keys(j.data).join(\",\")).to.eql(\"id,event_id,attendee_id,tickets_booked,total_price,status,created_at,updated_at\"); });",
+                  "pm.test(\"cancelled, price kept\", () => { pm.expect(j.data.status).to.eql(\"cancelled\"); pm.expect(j.data.total_price).to.eql(\"3000.00\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/{{bookingId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings",
+                "{{bookingId}}",
+                "cancel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel again → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", () => pm.response.to.have.status(409));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/{{bookingId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings",
+                "{{bookingId}}",
+                "cancel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Seats restored",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"available_seats = 59\", () => { pm.expect(j.data.available_seats).to.eql(59); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancel second booking",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{org2Token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/bookings/{{booking2Id}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "bookings",
+                "{{booking2Id}}",
+                "cancel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete as other organizer → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", () => pm.response.to.have.status(403));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{org2Token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete as attendee → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", () => pm.response.to.have.status(403));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{attToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete event",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });",
+                  "pm.test(\"message\", () => { pm.expect(j.message).to.eql(\"Event deleted successfully\"); });",
+                  "pm.test(\"data null\", () => { pm.expect(j.data).to.eql(null); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete again → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{eventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{eventId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete past event (cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"success envelope\", () => { pm.expect(j.success).to.eql(true); pm.expect(j).to.have.property(\"message\"); pm.expect(j).to.have.property(\"data\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{orgToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/events/{{pastEventId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "events",
+                "{{pastEventId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unknown route → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", () => pm.response.to.have.status(404));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"error envelope\", () => { pm.expect(j.success).to.eql(false); pm.expect(j.message).to.be.a(\"string\"); pm.expect(JSON.stringify(j)).to.not.include(\"stack\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/does-not-exist",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "does-not-exist"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

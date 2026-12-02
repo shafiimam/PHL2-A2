@@ -218,12 +218,15 @@ Sets the status to `cancelled` and returns the tickets to `available_seats`.
 
 Deployed on **Vercel** with a **NeonDB** PostgreSQL database.
 
-- `npm run build` uses **tsup** to bundle `src/server.ts` into `dist/server.js`. `vercel.json` sends every route to `dist/server.js` through `@vercel/node`.
+- Vercel builds the project itself. It detects the Express app in `src/app.ts` (default export), compiles the TypeScript and runs it as a serverless function. `dist/` is never committed or uploaded.
+- `npm run build` (tsup → `dist/server.js`) and `npm start` are for running a production build locally or on a regular Node host.
+- Every push to `main` deploys automatically through the Git integration.
 - The tables are created the first time a request reaches a new instance (`ensureDB` in `src/db/index.ts`).
 - Set these environment variables in the Vercel project: `DATABASE_URL` (filled in automatically by the Neon integration), `JWT_SECRET` and `JWT_EXPIRES_IN`.
 
 ```bash
-npm run build
+git push          # deploys automatically
+# or, from the CLI:
 vercel --prod
 ```
 # PHL2-A2
