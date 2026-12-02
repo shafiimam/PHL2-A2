@@ -2,7 +2,7 @@
 
 Event and ticket booking platform backend. Organizers create and manage events. Attendees (and organizers, for other people's events) book seats with automatic seat-inventory checks and price calculation.
 
-- **Live API:** `https://<your-deployment-url>` <!-- TODO: replace after deploying -->
+- **Live API:** https://eventhive-api-virid.vercel.app
 - **Interview video:** `https://<your-video-link>` <!-- TODO: replace after uploading -->
 
 ## Tech stack
@@ -216,7 +216,14 @@ Sets the status to `cancelled` and returns the tickets to `available_seats`.
 
 ## Deployment
 
-1. Create a PostgreSQL database on NeonDB, Supabase or Aiven, and copy its connection string.
-2. On Render, create a Web Service with build command `npm install && npm run build` and start command `npm start`. Set `DATABASE_URL`, `JWT_SECRET` and `JWT_EXPIRES_IN`. Render provides `PORT`.
-3. Vercel is also supported through `vercel.json`. Run `npm run build` first so that `dist/` exists.
+Deployed on **Vercel** with a **NeonDB** PostgreSQL database.
+
+- Vercel detects the Express app from `src/app.ts` (default export) and runs it as a single serverless function. No `builds` config is needed.
+- The tables are created the first time a request reaches a new instance (`ensureDB` in `src/db/index.ts`). `npm run dev` / `npm start` create them at startup instead.
+- Set these environment variables in the Vercel project: `DATABASE_URL` (filled in automatically by the Neon integration), `JWT_SECRET` and `JWT_EXPIRES_IN`.
+
+```bash
+npx vercel link
+npx vercel deploy --prod
+```
 # PHL2-A2
